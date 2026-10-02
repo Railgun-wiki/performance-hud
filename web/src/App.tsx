@@ -3,8 +3,8 @@ import type { ConnectionStatus, KeepAwakeStatus, ViewerConfig } from './protocol
 import { appendFrame, bytes, defaults, gpuFor, networkFor, percent, totalRate, type Frame } from './model';
 import { native, transport } from './transport';
 
-function Icon({ name }: { name: 'settings' | 'screen' | 'cpu' | 'memory' | 'gpu' | 'network' | 'disk' | 'close' | 'power' }) {
-  const paths = { settings: 'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2', screen: 'M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5', cpu: 'M6 6h12v12H6zM9 9h6v6H9zM9 2v4m6-4v4M9 18v4m6-4v4M2 9h4m-4 6h4m12-6h4m-4 6h4', memory: 'M3 7h18v10H3zM7 10v4m5-4v4m5-4v4M6 17v3m4-3v3m4-3v3m4-3v3', gpu: 'M3 6h18v12H3zM1 18h4m3-7a3 3 0 1 0 6 0 3 3 0 0 0-6 0M17 9h2m-2 3h2M7 18v3m5-3v3', network: 'M3 8a14 14 0 0 1 18 0M6 12a9 9 0 0 1 12 0M9 16a4 4 0 0 1 6 0M12 20h.01', disk: 'M5 4h14l3 13H2zM2 17v4h20v-4M6 19h.01M10 19h.01', close: 'M6 6l12 12M6 18 18 6', power: 'M12 2v10M6 5a9 9 0 1 0 12 0' };
+function Icon({ name }: { name: 'sun' | 'moon' | 'connection' | 'screen' | 'cpu' | 'memory' | 'gpu' | 'network' | 'disk' | 'close' | 'power' }) {
+  const paths = { moon: 'M20 15a8 8 0 0 1-11-11A9 9 0 1 0 20 15', connection: 'M7 3v4m10-4v4M5 7h14v4a7 7 0 0 1-14 0V7m7 11v4', sun: 'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2', screen: 'M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5', cpu: 'M6 6h12v12H6zM9 9h6v6H9zM9 2v4m6-4v4M9 18v4m6-4v4M2 9h4m-4 6h4m12-6h4m-4 6h4', memory: 'M3 7h18v10H3zM7 10v4m5-4v4m5-4v4M6 17v3m4-3v3m4-3v3m4-3v3', gpu: 'M3 6h18v12H3zM1 18h4m3-7a3 3 0 1 0 6 0 3 3 0 0 0-6 0M17 9h2m-2 3h2M7 18v3m5-3v3', network: 'M3 8a14 14 0 0 1 18 0M6 12a9 9 0 0 1 12 0M9 16a4 4 0 0 1 6 0M12 20h.01', disk: 'M5 4h14l3 13H2zM2 17v4h20v-4M6 19h.01M10 19h.01', close: 'M6 6l12 12M6 18 18 6', power: 'M12 2v10M6 5a9 9 0 1 0 12 0' };
   return <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={paths[name]} /></svg>;
 }
 function Sparkline({ history, value, color, fixed = false, now }: { history: Frame[]; value: (frame: Frame) => number | null | undefined; color: string; fixed?: boolean; now: number }) {
@@ -18,7 +18,7 @@ function Reading({ value, unit = '%', suffix }: { value: number | null | undefin
   return <div className="reading"><span>{value == null ? '—' : value.toFixed(1)}</span><span className="unit">{value == null ? '' : unit}</span>{suffix && <small>{suffix}</small>}</div>;
 }
 function Temp({ value }: { value: number | null | undefined }) { return <span className="temperature">{value == null ? '— °C' : `${Math.round(value)} °C`}</span>; }
-const colors = { cpu: '#a8ed93', memory: '#79c9ff', gpu: '#c9a4ff', io: '#70ddd1' };
+const darkColors = { cpu: '#a8ed93', memory: '#79c9ff', gpu: '#c9a4ff', io: '#70ddd1' };
 export function App() {
   const [history, setHistory] = useState<Frame[]>([]);
   const [config, setConfig] = useState<ViewerConfig>({ ...defaults });
@@ -52,6 +52,8 @@ export function App() {
   const gpu = gpuFor(sample, config.gpu_id), network = networkFor(sample, config.network_id);
   const stale = !latest || now - latest.arrived > 5000 || status.state !== 'live';
   const age = latest ? Math.max(0, Math.floor((now - latest.arrived) / 1000)) : null;
+  const colors = config.theme === 'light' ? { cpu: '#317c25', memory: '#0073b5', gpu: '#7f3db7', io: '#087e75' } : darkColors;
+  const connectionText = !stale ? '实时' : ({ live: '数据过期', offline: '未连接', connecting: '连接中', reconnecting: '重连中', stale: '数据过期', authentication_failed: '令牌错误', incompatible_version: '协议不兼容' }[status.state] ?? status.message);
   const memoryPercent = percent(sample?.memory.used_bytes, sample?.memory.total_bytes);
   const openSettings = () => { setDraft({ ...config }); setError(''); setSettings(true); };
   const save = async () => {
@@ -60,11 +62,17 @@ export function App() {
     catch (e) { setError(String(e)); } finally { setBusy(false); }
   };
   const toggleFullscreen = async () => { try { await transport.fullscreen(!fullscreen); setFullscreen(!fullscreen); } catch (e) { setError(String(e)); setSettings(true); } };
-  return <div className="app" style={{ '--font-scale': config.font_scale } as CSSProperties}>
+  const toggleTheme = async () => {
+    const next: ViewerConfig = { ...config, theme: config.theme === 'light' ? 'dark' : 'light' };
+    try { await transport.save(next); setConfig(next); setDraft(d => ({ ...d, theme: next.theme })); }
+    catch (e) { setError(String(e)); setSettings(true); }
+  };
+  useEffect(() => { document.documentElement.dataset.theme = config.theme; }, [config.theme]);
+  return <div className="app" data-theme={config.theme} style={{ '--font-scale': config.font_scale } as CSSProperties}>
     <header className="topbar">
       <div className="brand"><span className="brand-symbol">P<span>▰</span></span><div>PERFORMANCE<span>REMOTE HUD</span></div></div>
-      <div className="connection"><span className={`dot ${!stale ? 'live' : ''}`} /><span>{!stale ? '实时' : status.message}</span><span className="hostname">{sample?.hostname ?? '等待主机'}</span></div>
-      <div className="toolbar"><button className="icon-button" aria-label="切换全屏" onClick={() => void toggleFullscreen()}><Icon name="screen" /></button><button className="icon-button" aria-label="连接设置" onClick={openSettings}><Icon name="settings" /></button></div>
+      <button className="connection" aria-label={`连接设置：${connectionText}`} title={status.message} onClick={openSettings}><Icon name="connection"/><span className={`dot ${!stale ? 'live' : ''}`} /><span>{connectionText}</span><span className="hostname">{sample?.hostname ?? '等待主机'}</span></button>
+      <div className="toolbar"><button className="icon-button" aria-label="切换全屏" onClick={() => void toggleFullscreen()}><Icon name="screen" /></button><button className="icon-button" aria-label={config.theme === 'light' ? '切换深色模式' : '切换浅色模式'} onClick={() => void toggleTheme()}><Icon name={config.theme === 'light' ? 'moon' : 'sun'} /></button></div>
     </header>
     <main className={`dashboard ${stale ? 'stale' : ''}`}>
       <section className="card cpu" style={{ '--accent': colors.cpu } as CSSProperties}>
@@ -100,10 +108,12 @@ export function App() {
     {settings && <div className="modal-backdrop"><section className="settings" role="dialog" aria-modal="true" aria-labelledby="settings-title">
       <div className="settings-header"><div><span className="eyebrow">CONNECTION / DISPLAY</span><h1 id="settings-title">连接你的性能主机</h1></div><button className="icon-button" aria-label="关闭设置" onClick={() => setSettings(false)}><Icon name="close"/></button></div>
       <p className="settings-description">在电脑运行 hud-agent，然后填写局域网地址与访问令牌。</p>
+      <p className="settings-description" role="status">{status.message}</p>
       <form onSubmit={e => { e.preventDefault(); void save(); }}>
         <label>电脑地址<input autoCapitalize="off" autoCorrect="off" spellCheck={false} placeholder="192.168.1.10:47631" value={draft.address} onChange={e => setDraft({ ...draft, address: e.target.value })}/></label>
         <label>访问令牌<input type="password" autoComplete="off" placeholder="64 位访问令牌" value={draft.token} onChange={e => setDraft({ ...draft, token: e.target.value.trim() })}/></label>
         <div className="settings-grid"><label>显示显卡<select value={draft.gpu_id} onChange={e => setDraft({ ...draft, gpu_id: e.target.value })}><option value="">自动选择</option>{sample?.gpus.map(g => <option key={g.id} value={g.id}>{g.name}</option>)}</select></label><label>网络接口<select value={draft.network_id} onChange={e => setDraft({ ...draft, network_id: e.target.value })}><option value="">默认路由网卡</option>{sample?.networks.map(n => <option key={n.id} value={n.id}>{n.id}</option>)}</select></label></div>
+        <label>外观<select value={draft.theme} onChange={e => setDraft({ ...draft, theme: e.target.value as ViewerConfig['theme'] })}><option value="dark">深色模式</option><option value="light">浅色模式</option></select></label>
         <label className="slider-label">字号 <span>{Math.round(draft.font_scale * 100)}%</span><input type="range" min="0.8" max="1.5" step="0.05" value={draft.font_scale} onChange={e => setDraft({ ...draft, font_scale: Number(e.target.value) })}/></label>
         {error && <p className="form-error" role="alert">{error}</p>}
         <div className="settings-actions"><button type="button" className="secondary" onClick={() => void transport.disconnect().then(() => setSettings(false))}>断开</button><button className="primary" disabled={busy}>{busy ? '连接中…' : '保存并连接'}<span>↗</span></button></div>

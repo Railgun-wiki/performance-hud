@@ -1,5 +1,5 @@
 import type { Sample, ViewerConfig } from './protocol';
-export const defaults: ViewerConfig = { address: '', token: '', font_scale: 1, gpu_id: '', network_id: '' };
+export const defaults: ViewerConfig = { address: '', token: '', font_scale: 1, theme: 'dark', gpu_id: '', network_id: '' };
 export type Frame = { sample: Sample; arrived: number };
 export function appendFrame(history: Frame[], sample: Sample, arrived: number): Frame[] {
   const last = history[history.length - 1];

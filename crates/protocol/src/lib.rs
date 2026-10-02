@@ -80,12 +80,21 @@ pub enum ServerMessage {
         message: String,
     },
 }
+#[derive(Debug, Clone, Copy, Default, Serialize, Deserialize, JsonSchema, TS, PartialEq)]
+#[serde(rename_all = "snake_case")]
+pub enum Theme {
+    #[default]
+    Dark,
+    Light,
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize, JsonSchema, TS, PartialEq)]
 #[serde(default)]
 pub struct ViewerConfig {
     pub address: String,
     pub token: String,
     pub font_scale: f64,
+    pub theme: Theme,
     pub gpu_id: String,
     pub network_id: String,
 }
@@ -95,6 +104,7 @@ impl Default for ViewerConfig {
             address: "".into(),
             token: "".into(),
             font_scale: 1.0,
+            theme: Theme::Dark,
             gpu_id: "".into(),
             network_id: "".into(),
         }
@@ -123,6 +133,12 @@ mod tests {
                 }
             }
         ));
+    }
+    #[test]
+    fn legacy_config_defaults_to_dark() {
+        let config: ViewerConfig =
+            serde_json::from_str(r#"{"address":"pc","font_scale":1}"#).unwrap();
+        assert_eq!(config.theme, Theme::Dark);
     }
     #[test]
     fn null_is_preserved() {

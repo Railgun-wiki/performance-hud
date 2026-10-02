@@ -8,7 +8,7 @@
 
 ## 本地交付
 
-`artifacts/performance-hud_0.1.0_arm64.deb` 是 Ubuntu 24.04 ARM64 手机包；`artifacts/hud-agent-linux-x86_64` 是电脑采集端。安装包、二进制和截图未加入 Git，校验值见 `artifacts/SHA256SUMS`。已完成的检查与实机待验项目见 [验证记录](docs/VALIDATION.md)。手机已安装并通过 USB 配对，当前连接方式及 Wi-Fi 放行步骤见 [手机安装记录](docs/DEPLOYMENT.md)。
+`artifacts/performance-hud_0.1.1_arm64.deb` 是 Ubuntu 24.04 ARM64 手机包；`artifacts/hud-agent-linux-x86_64` 是电脑采集端。安装包、二进制和截图未加入 Git，校验值见 `artifacts/SHA256SUMS`。已完成的检查与实机待验项目见 [验证记录](docs/VALIDATION.md)。手机已安装并通过 Wi-Fi 直连；NVIDIA / AMD 采集已实机验证。连接信息与实机检查见 [手机安装记录](docs/DEPLOYMENT.md)，GPU 修正见 [GPU 诊断](docs/GPU.md)。
 
 ## 快速开始
 
@@ -48,7 +48,7 @@ sudo apt install ./artifacts/*arm64.deb
 performance-hud-wayland
 ```
 
-也可以点击桌面的“性能副屏”图标。首次启动填写电脑地址和 64 位令牌，点击“保存并连接”。右上角按钮可打开设置或切换全屏，设置页面可以退出应用。
+也可以点击桌面的“性能副屏”图标。首次启动填写电脑地址和 64 位令牌，点击“保存并连接”。顶部连接状态按钮可打开连接设置；右上角分别切换全屏和深浅色模式，设置页面可以选择外观或退出应用。主题随显示偏好保存，旧配置默认使用深色。
 
 ```sh
 performance-hud-wayland --software-rendering

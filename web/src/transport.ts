@@ -20,7 +20,7 @@ export class BrowserTransport implements Transport {
     try { return { ...defaults, ...JSON.parse(localStorage.getItem('hud.preferences') ?? '{}'), token: sessionStorage.getItem('hud.token') ?? '' }; }
     catch { return { ...defaults }; }
   }
-  async save(config: ViewerConfig) { normalizeAddress(config.address); if (!/^[a-fA-F0-9]{64}$/.test(config.token)) throw new Error('令牌应为 64 位十六进制字符串'); if (config.font_scale < .8 || config.font_scale > 1.5) throw new Error('字号无效'); const { token, ...preferences } = config; localStorage.setItem('hud.preferences', JSON.stringify(preferences)); sessionStorage.setItem('hud.token', token); }
+  async save(config: ViewerConfig) { if (config.address) normalizeAddress(config.address); if (config.token && !/^[a-fA-F0-9]{64}$/.test(config.token)) throw new Error('令牌应为 64 位十六进制字符串'); if (config.font_scale < .8 || config.font_scale > 1.5) throw new Error('字号无效'); if (!['dark', 'light'].includes(config.theme)) throw new Error('外观无效'); const { token, ...preferences } = config; localStorage.setItem('hud.preferences', JSON.stringify(preferences)); sessionStorage.setItem('hud.token', token); }
   async subscribe(callbacks: Callbacks) { this.callbacks = callbacks; return () => { if (this.callbacks === callbacks) { this.callbacks = undefined; void this.disconnect(); } }; }
   private status(state: string, message: string, retry_in_ms: number | null = null) { this.callbacks?.status({ state, message, retry_in_ms }); }
   async connect(config: ViewerConfig) {

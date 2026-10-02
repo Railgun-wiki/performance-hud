@@ -1,7 +1,7 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
   "productName": "performance-hud",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "identifier": "io.performance-hud.viewer",
   "build": {
     "beforeDevCommand": "npm run dev:web",

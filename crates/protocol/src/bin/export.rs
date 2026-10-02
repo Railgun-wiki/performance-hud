@@ -12,6 +12,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         Sample::decl(&ts_rs::Config::default()),
         ClientMessage::decl(&ts_rs::Config::default()),
         ServerMessage::decl(&ts_rs::Config::default()),
+        Theme::decl(&ts_rs::Config::default()),
         ViewerConfig::decl(&ts_rs::Config::default()),
         ConnectionStatus::decl(&ts_rs::Config::default()),
         KeepAwakeStatus::decl(&ts_rs::Config::default()),

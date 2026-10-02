@@ -218,6 +218,7 @@ mod tests {
         let c = ViewerConfig {
             address: "pc".into(),
             token: "a".repeat(64),
+            theme: hud_protocol::Theme::Light,
             ..Default::default()
         };
         save_config(&p, &c).unwrap();
