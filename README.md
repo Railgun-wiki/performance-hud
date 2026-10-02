@@ -8,7 +8,7 @@
 
 ## 本地交付
 
-`artifacts/performance-hud_0.1.0_arm64.deb` 是 Ubuntu 24.04 ARM64 手机包；`artifacts/hud-agent-linux-x86_64` 是电脑采集端。安装包、二进制和截图未加入 Git，校验值见 `artifacts/SHA256SUMS`。已完成的检查与实机待验项目见 [验证记录](docs/VALIDATION.md)。
+`artifacts/performance-hud_0.1.0_arm64.deb` 是 Ubuntu 24.04 ARM64 手机包；`artifacts/hud-agent-linux-x86_64` 是电脑采集端。安装包、二进制和截图未加入 Git，校验值见 `artifacts/SHA256SUMS`。已完成的检查与实机待验项目见 [验证记录](docs/VALIDATION.md)。手机已安装并通过 USB 配对，当前连接方式及 Wi-Fi 放行步骤见 [手机安装记录](docs/DEPLOYMENT.md)。
 
 ## 快速开始
 
