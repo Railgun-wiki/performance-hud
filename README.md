@@ -98,6 +98,14 @@ npm run test:e2e
 
 ## 启动与维护
 
+已安装电脑采集服务后，在仓库根目录执行：
+
+```sh
+./start-service.sh
+```
+
+脚本启动用户服务并检查 `/healthz`；重复执行不会启动多个采集器，关闭终端后服务继续运行，不改变开机自启设置。停止服务使用 `systemctl --user stop hud-agent.service`。
+
 电脑端可选用户级服务：
 
 ```sh
