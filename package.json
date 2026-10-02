@@ -1,0 +1,32 @@
+{
+  "name": "performance-hud",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev:web": "vite --config web/vite.config.ts",
+    "build:web": "tsc -p web/tsconfig.json && vite build --config web/vite.config.ts",
+    "test:web": "vitest run --config web/vite.config.ts",
+    "test:e2e": "playwright test",
+    "protocol": "cargo run -p hud-protocol --bin export",
+    "tauri": "tauri",
+    "dev:viewer": "cd apps/viewer && tauri dev",
+    "build:viewer": "cd apps/viewer && tauri build --bundles deb",
+    "build:agent": "bash scripts/build-agent.sh"
+  },
+  "dependencies": {
+    "@tauri-apps/api": "^2",
+    "react": "^19",
+    "react-dom": "^19"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1",
+    "@tauri-apps/cli": "^2",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "@vitejs/plugin-react": "^5",
+    "typescript": "^5",
+    "vite": "^7",
+    "vitest": "^5.0.3"
+  }
+}

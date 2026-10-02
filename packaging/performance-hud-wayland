@@ -1,0 +1,4 @@
+#!/bin/sh
+# Use the existing Phosh session and inherit the board's Mesa environment.
+export GDK_BACKEND=wayland
+exec /usr/bin/performance-hud "$@"

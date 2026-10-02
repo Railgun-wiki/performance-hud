@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Performance HUD
+Name[zh_CN]=性能副屏
+Comment=Display a Linux workstation's live performance
+Exec=performance-hud-wayland
+Icon=performance-hud
+Terminal=false
+Categories=Utility;Monitor;
+StartupNotify=true

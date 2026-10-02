@@ -1,0 +1,27 @@
+[workspace]
+members = ["crates/protocol", "crates/agent", "crates/client", "apps/viewer"]
+default-members = ["crates/protocol", "crates/agent", "crates/client"]
+resolver = "2"
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+
+[workspace.dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tokio = { version = "1", features = ["full"] }
+anyhow = "1"
+futures-util = "0.3"
+uuid = { version = "1", features = ["v4"] }
+hud-protocol = { path = "crates/protocol" }
+hud-client = { path = "crates/client" }
+
+[profile.dev]
+debug = 0
+
+[profile.release]
+strip = true
+lto = "thin"
+codegen-units = 1

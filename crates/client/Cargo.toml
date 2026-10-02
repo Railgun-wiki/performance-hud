@@ -1,0 +1,18 @@
+[package]
+name = "hud-client"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+[dependencies]
+hud-protocol.workspace = true
+serde_json.workspace = true
+tokio.workspace = true
+anyhow.workspace = true
+futures-util.workspace = true
+tokio-tungstenite = { version = "0.28", features = ["rustls-tls-webpki-roots"] }
+url = "2"
+rand = "0.9"
+tempfile = "3"
+[dev-dependencies]
+hud-agent = { path = "../agent" }
+axum = "0.8"
