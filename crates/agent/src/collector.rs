@@ -4,7 +4,7 @@ use std::{
     collections::BTreeMap,
     fs,
     path::{Path, PathBuf},
-    time::{Instant, SystemTime, UNIX_EPOCH},
+    time::{Duration, Instant, SystemTime, UNIX_EPOCH},
 };
 
 type Counters = BTreeMap<String, (u64, u64)>;
@@ -16,6 +16,8 @@ pub struct Collector {
     previous_disk: Counters,
     previous_time: Option<Instant>,
     nvml: Option<Nvml>,
+    live_nvml: bool,
+    nvml_retry_at: Option<Instant>,
 }
 impl Default for Collector {
     fn default() -> Self {
@@ -25,7 +27,7 @@ impl Default for Collector {
 impl Collector {
     pub fn new() -> Self {
         let mut this = Self::from_roots("/proc".into(), "/sys".into());
-        this.nvml = Nvml::init_with_flags(InitFlags::NO_GPUS | InitFlags::NO_ATTACH).ok();
+        this.live_nvml = true;
         this
     }
     pub fn from_roots(proc: PathBuf, sys: PathBuf) -> Self {
@@ -37,6 +39,8 @@ impl Collector {
             previous_disk: Counters::new(),
             previous_time: None,
             nvml: None,
+            live_nvml: false,
+            nvml_retry_at: None,
         }
     }
     pub fn sample(&mut self, session_id: &str, sequence: u64) -> Sample {
@@ -207,7 +211,27 @@ impl Collector {
         self.previous_disk = current;
         out
     }
-    fn gpus(&self) -> Vec<Gpu> {
+    fn ensure_nvml(&mut self) {
+        if !self.live_nvml
+            || self.nvml.is_some()
+            || self.nvml_retry_at.is_some_and(|at| Instant::now() < at)
+        {
+            return;
+        }
+        // Called only after the NVIDIA device's runtime power check. NO_ATTACH
+        // prevents PCI handle discovery on tested drivers (NVML_ERROR_NOT_FOUND).
+        match Nvml::init_with_flags(InitFlags::NO_GPUS) {
+            Ok(nvml) => {
+                self.nvml = Some(nvml);
+                self.nvml_retry_at = None;
+            }
+            Err(error) => {
+                eprintln!("NVIDIA metric initialization unavailable: {error}");
+                self.nvml_retry_at = Some(Instant::now() + Duration::from_secs(30));
+            }
+        }
+    }
+    fn gpus(&mut self) -> Vec<Gpu> {
         let mut out = BTreeMap::new();
         for card in entries(self.sys.join("class/drm")) {
             let name = card.file_name().unwrap_or_default().to_string_lossy();
@@ -232,7 +256,8 @@ impl Collector {
                 "0x8086" => "intel",
                 _ => "unknown",
             };
-            let suspended = read(device.join("power/runtime_status")).trim() == "suspended";
+            let power = read(device.join("power/runtime_status"));
+            let suspended = matches!(power.trim(), "suspended" | "suspending");
             let mut gpu = Gpu {
                 id: id.clone(),
                 name: format!("{} GPU ({id})", vendor.to_uppercase()),
@@ -268,6 +293,7 @@ impl Collector {
                         }
                     }
                     "nvidia" => {
+                        self.ensure_nvml();
                         if let Some(device) = self
                             .nvml
                             .as_ref()
@@ -463,7 +489,7 @@ mod tests {
             "PCI_SLOT_NAME=0000:01:00.0",
         );
         write(&sys, "class/drm/card1/device/vendor", "0x10de");
-        let c = Collector::from_roots(tmp.path().join("proc"), sys.clone());
+        let mut c = Collector::from_roots(tmp.path().join("proc"), sys.clone());
         let g = c.gpus();
         assert_eq!(g.len(), 2);
         assert_eq!(g[0].state, "unavailable");
@@ -476,6 +502,20 @@ mod tests {
         let g = c.gpus();
         assert_eq!(g[1].state, "suspended");
         assert_eq!(g[1].usage_percent, None);
+        write(
+            &sys,
+            "class/drm/card1/device/power/runtime_status",
+            "suspended",
+        );
+        c.live_nvml = true;
+        let g = c.gpus();
+        assert_eq!(g[0].state, "suspended");
+        assert_eq!(g[0].usage_percent, None);
+        assert!(c.nvml.is_none());
+        assert!(
+            c.nvml_retry_at.is_none(),
+            "suspended GPU must not initialize NVML"
+        );
     }
     #[test]
     fn partitions_and_virtual_disks_excluded() {
